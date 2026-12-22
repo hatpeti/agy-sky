@@ -1,42 +1,62 @@
 # agy-sky
 
-An [Antigravity](https://antigravity.google) skill/plugin for operating, configuring, and troubleshooting the **OpenSky** desktop assistant on Windows.
+Antigravity skills for **desktop control on Windows**: OpenSky (voice/text assistant + live vision models) and sky-hands (UI Automation + real mouse/keyboard with a visible pointer overlay).
 
 ## What's inside
 
 ```
 agy-sky/
-├── plugin.json              # Antigravity plugin manifest
+├── plugin.json                 # Antigravity plugin manifest
 ├── skills/
-│   └── opensky/
-│       └── SKILL.md         # OpenSky operations & troubleshooting skill
+│   ├── opensky/
+│   │   └── SKILL.md            # OpenSky operations & troubleshooting skill
+│   └── sky-hands/
+│       ├── SKILL.md            # Desktop control via UIA + Win32 input
+│       └── scripts/
+│           ├── sky-hands.js        # CLI
+│           ├── sky-hands.ps1       # UIA + Win32 helper
+│           └── cursor-overlay.ps1  # click-through cursor / ripple / badge overlay
 ├── README.md
 └── LICENSE
 ```
 
-## What the skill covers
+## sky-hands
 
-- **Layout** — where OpenSky, its extracted source, launcher, CLI bridge, `preferences.json`, and FreeLLMAPI's `freeapi.db` live.
-- **Provider wiring** — using a local OpenAI-compatible router (FreeLLMAPI on `http://127.0.0.1:31415/v1`) without ever exposing the key.
-- **Live models (real-time video + voice)** — OpenSky's built-in live providers (`gemini` → `gemini-4-live` / `gemini-3.8-live`, `routerlive` → `google/gemini-3.8-live`, `api` → `gpt-realtime-2.1`), the **Live conversation** toggle, how screen frames + mic audio stream over WebSocket, and how to enable/disable it.
-- **Start / restart / stop** — background daemon, WMI `Win32_Process.Create` persistence, safe UTF-8 (no BOM) settings edits.
-- **Headless CLI** — flags (`--provider`, `--model`, `--json`, `--slow`), built-in commands, default model behavior.
-- **Known limitations** — Windows screen-capture block (`ScriptContainedMaliciousContent`), the `Paused. You took over.` input guard, app allowlist, and review modes.
-- **Troubleshooting checklist** and a map of the key OpenSky source files.
+Control any Windows app with mouse & keyboard, with a live click-through overlay showing the cursor arrow, click ripples and an action badge.
+
+```powershell
+node skills/sky-hands/scripts/sky-hands.js windows
+node skills/sky-hands/scripts/sky-hands.js look aegisub
+node skills/sky-hands/scripts/sky-hands.js focus aegisub
+node skills/sky-hands/scripts/sky-hands.js press 12 aegisub
+node skills/sky-hands/scripts/sky-hands.js click 700 400
+node skills/sky-hands/scripts/sky-hands.js type "hello"
+node skills/sky-hands/scripts/sky-hands.js keys ctrl+p
+```
+
+- **No allowlist, no API key, no model** — UI Automation + Win32 `SendInput`/`mouse_event`/`keybd_event`
+- `look` prints a numbered control list with center coordinates; `press` invokes by UIA pattern first, then falls back to a real click
+- Overlay auto-starts on first action (WMI-spawned so it persists), auto-exits after 300 s idle
+- See [`skills/sky-hands/SKILL.md`](skills/sky-hands/SKILL.md) for the full command reference, Aegisub example, and limitations
+
+## OpenSky skill
+
+Covers OpenSky's layout, FreeLLMAPI provider wiring, **live models** (Gemini Live / OpenRouter live / OpenAI Realtime / MiniCPM), start/stop, headless CLI, known limitations (screen-capture block, takeover guard, app allowlist, review modes) and troubleshooting. See [`skills/opensky/SKILL.md`](skills/opensky/SKILL.md).
 
 ## Install (Antigravity)
 
-Copy the `skills/opensky` folder into your Antigravity skills directory:
+Copy a skill folder into your Antigravity skills directory:
 
 ```
+<project>/.agents/skills/sky-hands/SKILL.md
 <project>/.agents/skills/opensky/SKILL.md
 ```
 
-or install the whole plugin (contains `plugin.json` + `skills/opensky/SKILL.md`) into your plugins folder.
+or install the whole plugin (contains `plugin.json` + `skills/`) into your plugins folder.
 
 ## Notes
 
-- Never commit or paste API keys. The skill instructs agents to read FreeLLMAPI's unified key from `freeapi.db` at runtime only.
+- Never commit or paste API keys. The OpenSky skill instructs agents to read FreeLLMAPI's unified key from `freeapi.db` at runtime only.
 - Host security blocks (such as blocked screen capture) are documented as limitations, not bypassed.
 
 ## License

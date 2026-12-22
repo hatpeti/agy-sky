@@ -1,7 +1,7 @@
 {
   "name": "agy-sky",
-  "version": "1.0.0",
-  "description": "Antigravity skill for operating, configuring, and troubleshooting the OpenSky desktop assistant (voice/text desktop control) on Windows.",
+  "version": "1.1.0",
+  "description": "Antigravity skills for Windows desktop control: OpenSky (voice/text assistant + live vision models) and sky-hands (UI Automation + mouse/keyboard with a visible pointer overlay).",
   "author": "hatpeti",
   "homepage": "https://github.com/hatpeti/agy-sky",
   "repository": {
